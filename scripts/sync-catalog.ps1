@@ -1,0 +1,100 @@
+param(
+    [string]$Repo = 'sodharaj369/agent-skills',
+    [string]$Branch = 'main'
+)
+
+$ErrorActionPreference = 'Stop'
+$Root = Split-Path -Parent (Split-Path -Parent $MyInvocation.MyCommand.Path)
+$Utf8NoBom = New-Object System.Text.UTF8Encoding $false
+
+function Parse-SkillFrontmatter {
+    param([string]$SkillMdPath)
+
+    $raw = [System.IO.File]::ReadAllText($SkillMdPath, [System.Text.Encoding]::UTF8)
+    $name = Split-Path -Parent $SkillMdPath | Split-Path -Leaf
+    $desc = ''
+    $category = 'General'
+
+    if ($raw -match '(?s)^---\r?\n(.*?)\r?\n---') {
+        $fm = $matches[1]
+        if ($fm -match '(?m)^name:\s*(.+)$') {
+            $name = $matches[1].Trim().Trim('"', "'")
+        }
+        if ($fm -match '(?m)^category:\s*(.+)$') {
+            $category = $matches[1].Trim().Trim('"', "'")
+        } elseif ($name -match 'design|ui|css|theme') {
+            $category = 'UI & Design'
+        }
+        if ($fm -match '(?s)description:\s*>-\r?\n((?:\s{2,}.*\r?\n?)+)') {
+            $lines = $matches[1] -split '\r?\n' | ForEach-Object { $_.Trim() } | Where-Object { $_ -ne '' }
+            $desc = ($lines -join ' ')
+        } elseif ($fm -match '(?m)^description:\s*(.+)$') {
+            $desc = $matches[1].Trim().Trim('"', "'")
+        }
+    }
+
+    return [PSCustomObject]@{
+        name        = $name
+        category    = $category
+        description = $desc
+    }
+}
+
+$SkillDirs = Get-ChildItem -Path $Root -Directory |
+    Where-Object { $_.Name -notin @('.git', 'scripts', '.github') -and (Test-Path (Join-Path $_.FullName 'SKILL.md')) } |
+    Sort-Object Name
+
+$CatalogSkills = @()
+$TableRows = @()
+
+foreach ($Dir in $SkillDirs) {
+    $Meta = Parse-SkillFrontmatter (Join-Path $Dir.FullName 'SKILL.md')
+    $RelFiles = Get-ChildItem -Path $Dir.FullName -Recurse -File | Sort-Object FullName | ForEach-Object {
+        $_.FullName.Substring($Root.Length + 1).Replace('\', '/')
+    }
+
+    $CatalogSkills += [ordered]@{
+        name        = $Meta.name
+        category    = $Meta.category
+        description = $Meta.description
+        files       = @($RelFiles)
+    }
+
+    $ShortDesc = $Meta.description
+    if ($ShortDesc.Length -gt 140) {
+        $ShortDesc = $ShortDesc.Substring(0, 137).TrimEnd() + '...'
+    }
+    $SafeDesc = $ShortDesc.Replace('|', '\|')
+    $TableRows += "| [``$($Meta.name)``](./$($Dir.Name)/SKILL.md) | $($Meta.category) | $SafeDesc | ``-Skill $($Meta.name)`` |"
+}
+
+$CatalogObj = [ordered]@{
+    repo   = $Repo
+    branch = $Branch
+    skills = @($CatalogSkills)
+}
+
+$CatalogJson = ($CatalogObj | ConvertTo-Json -Depth 6) + "`n"
+[System.IO.File]::WriteAllText((Join-Path $Root 'skills-catalog.json'), $CatalogJson, $Utf8NoBom)
+
+$ReadmePath = Join-Path $Root 'README.md'
+if (Test-Path $ReadmePath) {
+    $ReadmeRaw = [System.IO.File]::ReadAllText($ReadmePath, [System.Text.Encoding]::UTF8)
+    $TableBlock = @(
+        '<!-- CATALOG:START -->',
+        '| Skill | Category | Summary | Quick Install Flag |',
+        '| :--- | :--- | :--- | :--- |'
+    ) + $TableRows + @('<!-- CATALOG:END -->')
+    $NewSection = ($TableBlock -join "`n")
+
+    if ($ReadmeRaw -match '(?s)<!-- CATALOG:START -->.*?<!-- CATALOG:END -->') {
+        $UpdatedReadme = [System.Text.RegularExpressions.Regex]::Replace(
+            $ReadmeRaw,
+            '(?s)<!-- CATALOG:START -->.*?<!-- CATALOG:END -->',
+            $NewSection
+        )
+        [System.IO.File]::WriteAllText($ReadmePath, $UpdatedReadme, $Utf8NoBom)
+    }
+}
+
+Write-Output ("Synced skills-catalog.json and README.md with " + $CatalogSkills.Count + " skill(s).")
