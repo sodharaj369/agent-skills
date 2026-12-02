@@ -5,6 +5,7 @@ param(
 
 $ErrorActionPreference = 'Stop'
 $Root = Split-Path -Parent (Split-Path -Parent $MyInvocation.MyCommand.Path)
+$SkillsRoot = Join-Path $Root 'skills'
 $Utf8NoBom = New-Object System.Text.UTF8Encoding $false
 
 function Parse-SkillFrontmatter {
@@ -25,7 +26,7 @@ function Parse-SkillFrontmatter {
         } elseif ($name -match 'design|ui|css|theme') {
             $category = 'UI & Design'
         }
-        if ($fm -match '(?s)description:\s*>-\r?\n((?:\s{2,}.*\r?\n?)+)') {
+        if ($fm -match '(?m)^description:\s*>?-?\r?\n((?:[ \t]+[^\r\n]*(?:\r?\n|$))+)') {
             $lines = $matches[1] -split '\r?\n' | ForEach-Object { $_.Trim() } | Where-Object { $_ -ne '' }
             $desc = ($lines -join ' ')
         } elseif ($fm -match '(?m)^description:\s*(.+)$') {
@@ -40,9 +41,11 @@ function Parse-SkillFrontmatter {
     }
 }
 
-$SkillDirs = Get-ChildItem -Path $Root -Directory |
-    Where-Object { $_.Name -notin @('.git', 'scripts', '.github') -and (Test-Path (Join-Path $_.FullName 'SKILL.md')) } |
-    Sort-Object Name
+$SkillDirs = if (Test-Path $SkillsRoot) {
+    Get-ChildItem -Path $SkillsRoot -Directory |
+        Where-Object { Test-Path (Join-Path $_.FullName 'SKILL.md') } |
+        Sort-Object Name
+} else { @() }
 
 $CatalogSkills = @()
 $TableRows = @()
@@ -55,17 +58,18 @@ foreach ($Dir in $SkillDirs) {
 
     $CatalogSkills += [ordered]@{
         name        = $Meta.name
+        path        = "skills/$($Dir.Name)"
         category    = $Meta.category
         description = $Meta.description
         files       = @($RelFiles)
     }
 
     $ShortDesc = $Meta.description
-    if ($ShortDesc.Length -gt 140) {
-        $ShortDesc = $ShortDesc.Substring(0, 137).TrimEnd() + '...'
+    if ($ShortDesc.Length -gt 135) {
+        $ShortDesc = $ShortDesc.Substring(0, 132).TrimEnd() + '...'
     }
     $SafeDesc = $ShortDesc.Replace('|', '\|')
-    $TableRows += "| [``$($Meta.name)``](./$($Dir.Name)/SKILL.md) | $($Meta.category) | $SafeDesc | ``-Skill $($Meta.name)`` |"
+    $TableRows += "| [``$($Meta.name)``](./skills/$($Dir.Name)/SKILL.md) | $($Meta.category) | $SafeDesc | ``npx skills add $Repo --skill $($Meta.name)`` |"
 }
 
 $CatalogObj = [ordered]@{
@@ -82,7 +86,7 @@ if (Test-Path $ReadmePath) {
     $ReadmeRaw = [System.IO.File]::ReadAllText($ReadmePath, [System.Text.Encoding]::UTF8)
     $TableBlock = @(
         '<!-- CATALOG:START -->',
-        '| Skill | Category | Summary | Quick Install Flag |',
+        '| Skill | Category | Summary | Install Command |',
         '| :--- | :--- | :--- | :--- |'
     ) + $TableRows + @('<!-- CATALOG:END -->')
     $NewSection = ($TableBlock -join "`n")

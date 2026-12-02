@@ -18,9 +18,9 @@ function Get-SkillCatalog {
     if ($LocalRoot -and (Test-Path (Join-Path $LocalRoot 'skills-catalog.json'))) {
         return (Get-Content (Join-Path $LocalRoot 'skills-catalog.json') -Raw | ConvertFrom-Json)
     }
-    if ($LocalRoot) {
-        $localDirs = Get-ChildItem -Path $LocalRoot -Directory |
-            Where-Object { $_.Name -notin @('.git', 'scripts', '.github') -and (Test-Path (Join-Path $_.FullName 'SKILL.md')) }
+    if ($LocalRoot -and (Test-Path (Join-Path $LocalRoot 'skills'))) {
+        $localDirs = Get-ChildItem -Path (Join-Path $LocalRoot 'skills') -Directory |
+            Where-Object { Test-Path (Join-Path $_.FullName 'SKILL.md') }
         if ($localDirs.Count -gt 0) {
             return [PSCustomObject]@{
                 repo   = $Repo
@@ -28,6 +28,7 @@ function Get-SkillCatalog {
                 skills = @($localDirs | ForEach-Object {
                     [PSCustomObject]@{
                         name        = $_.Name
+                        path        = "skills/$($_.Name)"
                         category    = 'General'
                         description = 'Local skill directory'
                         files       = @()
@@ -83,12 +84,11 @@ if ($List) {
         Write-Host ("    {0}" -f $s.description) -ForegroundColor Gray
     }
     Write-Host ""
-    Write-Host "Install one:   .\install.ps1 -Skill <name> [-Tool all|claude|copilot|cursor|project]" -ForegroundColor Cyan
-    Write-Host "Install all:   .\install.ps1 -All" -ForegroundColor Cyan
+    Write-Host "Install via npx:  npx skills add $Repo --skill <name>" -ForegroundColor Cyan
+    Write-Host "Install locally:  .\install.ps1 -Skill <name> [-Tool all|claude|copilot|cursor|project]" -ForegroundColor Cyan
     exit 0
 }
 
-# Normalize comma-separated -Skill inputs (e.g. -Skill "nexgen-design,other")
 $RequestedNames = @()
 foreach ($item in $Skill) {
     foreach ($part in ($item -split ',')) {
@@ -151,7 +151,8 @@ $TargetBases = Get-InstallTargetBases -SelectedTool $Tool -ProjectRoot $TargetDi
 
 foreach ($Selected in $ChosenSkills) {
     $SkillName = $Selected.name
-    $LocalSkillDir = if ($LocalRoot) { Join-Path $LocalRoot $SkillName } else { $null }
+    $SkillRelRoot = if ($Selected.path) { $Selected.path.Trim('/') } else { "skills/$SkillName" }
+    $LocalSkillDir = if ($LocalRoot) { Join-Path $LocalRoot ($SkillRelRoot.Replace('/', '\')) } else { $null }
     $UseLocal = ($LocalSkillDir -and (Test-Path (Join-Path $LocalSkillDir 'SKILL.md')))
 
     foreach ($Base in $TargetBases) {
@@ -178,7 +179,7 @@ foreach ($Selected in $ChosenSkills) {
             New-Item -ItemType Directory -Path $Dest -Force | Out-Null
             foreach ($RelFile in $Files) {
                 $NormalizedRel = $RelFile.TrimStart('/')
-                $Prefix = "$SkillName/"
+                $Prefix = "$SkillRelRoot/"
                 $SubPath = if ($NormalizedRel.StartsWith($Prefix)) { $NormalizedRel.Substring($Prefix.Length) } else { $NormalizedRel }
                 $DestFile = Join-Path $Dest ($SubPath.Replace('/', '\'))
                 $DestParent = Split-Path -Parent $DestFile

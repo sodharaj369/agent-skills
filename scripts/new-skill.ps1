@@ -8,7 +8,7 @@ param(
 $ErrorActionPreference = 'Stop'
 $CleanName = $Name.ToLower().Trim() -replace '[^a-z0-9\-]', '-'
 $Root = Split-Path -Parent (Split-Path -Parent $MyInvocation.MyCommand.Path)
-$SkillDir = Join-Path $Root $CleanName
+$SkillDir = Join-Path (Join-Path $Root 'skills') $CleanName
 $RefDir = Join-Path $SkillDir 'references'
 $Utf8NoBom = New-Object System.Text.UTF8Encoding $false
 

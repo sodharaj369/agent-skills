@@ -4,11 +4,21 @@
     "skills":  [
                    {
                        "name":  "nexgen-design",
+                       "path":  "skills/nexgen-design",
                        "category":  "UI \u0026 Design",
                        "description":  "Optional experimental \"NexGen Design\" preset (architectural editorial dark/ivory theme, sticky overlap curtain transitions, pinned horizontal card track, twin split-door wipe, silky wheel inertia, LCP-safe architectural preloader \u0026 page-transition curtain, GPU glowing cursor with card specular sheen, double arrow-swap buttons, and chapter telemetry HUD). Use ONLY when the user explicitly asks to apply, update, or reference NexGen Design (not mandatory for standard project updates). Compatible with Claude Code, VS Code Copilot, Cursor, Codex, Gemini CLI, and Open Agent Skills runners.",
                        "files":  [
-                                     "nexgen-design/references/design-system-spec.md",
-                                     "nexgen-design/SKILL.md"
+                                     "skills/nexgen-design/references/design-system-spec.md",
+                                     "skills/nexgen-design/SKILL.md"
+                                 ]
+                   },
+                   {
+                       "name":  "supersen-review",
+                       "path":  "skills/supersen-review",
+                       "category":  "Engineering \u0026 Review",
+                       "description":  "Super Senior engineering and code review mode: ships the smallest complete diff with zero over-engineering, and delivers plain-English severity-ranked code reviews tracing real callers, safety, scale, tests, speed, and leanness. Use on any coding, refactoring, or debugging task (\"supersen\", \"simplest fix\", \"yagni\", \"be lazy\") and any review request (\"review this\", \"code review\", \"review last commit\", \"review my PR\", \"/supersen-review\"). Modes: lite, full (default), ultra, review, off.",
+                       "files":  [
+                                     "skills/supersen-review/SKILL.md"
                                  ]
                    }
                ]

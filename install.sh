@@ -46,7 +46,7 @@ parse_with_python() {
   elif command -v python >/dev/null 2>&1; then py_cmd="python"
   fi
   if [ -z "$py_cmd" ]; then
-    echo "Error: python3/python or jq required when running remotely." >&2
+    echo "Error: python3/python required." >&2
     exit 1
   fi
   "$py_cmd" -c "$1"
@@ -61,8 +61,8 @@ print('-' * 50)
 for i, s in enumerate(cat.get('skills', []), 1):
     print(f'[{i}] {s[\"name\"]} ({s.get(\"category\",\"General\")})')
     print(f'    {s.get(\"description\",\"\")}')
-print('\nInstall one: bash install.sh --skill <name> [--tool all|claude|copilot|cursor|project]')
-print('Install all: bash install.sh --all')
+print('\nInstall via npx: npx skills add ' + cat.get('repo','') + ' --skill <name>')
+print('Install script:  bash install.sh --skill <name> [--tool all|claude|copilot|cursor|project]')
 "
   exit 0
 fi
@@ -117,33 +117,38 @@ case "$TOOL" in
 esac
 
 for skill in $SELECTED_SKILLS; do
-  FILES_LIST="$(SKILL_NAME="$skill" CATALOG_JSON="$CATALOG_JSON" parse_with_python "
+  SKILL_META="$(SKILL_NAME="$skill" CATALOG_JSON="$CATALOG_JSON" parse_with_python "
 import json, os, sys
 skills = json.loads(os.environ['CATALOG_JSON'])['skills']
 name = os.environ['SKILL_NAME']
 for s in skills:
     if s['name'] == name:
-        print('\n'.join(s.get('files', [])))
+        print(s.get('path', f'skills/{name}'))
+        for f in s.get('files', []):
+            print(f)
         sys.exit(0)
 sys.exit(1)
 ")" || { echo "Skill '$skill' not found in catalog." >&2; exit 1; }
+
+  SKILL_REL_PATH="$(echo "$SKILL_META" | head -n 1)"
+  FILES_LIST="$(echo "$SKILL_META" | tail -n +2)"
 
   for target_base in "${TARGETS[@]}"; do
     mkdir -p "$target_base"
     dest="$target_base/$skill"
     rm -rf "$dest"
-    if [ -n "$SCRIPT_DIR" ] && [ -f "$SCRIPT_DIR/$skill/SKILL.md" ]; then
+    if [ -n "$SCRIPT_DIR" ] && [ -f "$SCRIPT_DIR/$SKILL_REL_PATH/SKILL.md" ]; then
       if [ "$TOOL" = "project" ]; then
-        cp -R "$SCRIPT_DIR/$skill" "$dest"
+        cp -R "$SCRIPT_DIR/$SKILL_REL_PATH" "$dest"
         echo "Copied $skill -> $dest"
       else
-        ln -s "$SCRIPT_DIR/$skill" "$dest"
+        ln -s "$SCRIPT_DIR/$SKILL_REL_PATH" "$dest"
         echo "Linked $skill -> $dest"
       fi
     else
       mkdir -p "$dest"
       for rel in $FILES_LIST; do
-        sub="${rel#"$skill/"}"
+        sub="${rel#"$SKILL_REL_PATH/"}"
         mkdir -p "$dest/$(dirname "$sub")"
         curl -fsSL "https://raw.githubusercontent.com/$REPO/$BRANCH/$rel" -o "$dest/$sub"
       done
