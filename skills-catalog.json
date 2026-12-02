@@ -13,6 +13,15 @@
                                  ]
                    },
                    {
+                       "name":  "qa-test-suite",
+                       "path":  "skills/qa-test-suite",
+                       "category":  "QA \u0026 Testing",
+                       "description":  "Plan, design, prioritize, trace, and export QA tests from requirements, user stories, bug reports, or existing test suites. Test case generation and suite exports default to the project\u0027s 30-column BrowserStack CSV template; the legacy eight-column format is used only when explicitly requested. Covers test plans, risk-based prioritization, traceability and regression coverage, optional Gherkin, and BrowserStack Test Management CSV generation, refinement, and conversion.",
+                       "files":  [
+                                     "skills/qa-test-suite/SKILL.md"
+                                 ]
+                   },
+                   {
                        "name":  "supersen-review",
                        "path":  "skills/supersen-review",
                        "category":  "Engineering \u0026 Review",
