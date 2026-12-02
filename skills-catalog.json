@@ -22,6 +22,17 @@
                                  ]
                    },
                    {
+                       "name":  "reel-editing-pipeline",
+                       "path":  "skills/reel-editing-pipeline",
+                       "category":  "Media \u0026 Video",
+                       "description":  "Set up and use a vendor-neutral short-form video editing workflow for raw footage, visual style references, captions, voiceover, motion graphics, previews, and approved vertical MP4 exports (Reels, Shorts, TikTok). Use for short-form vertical videos made from recordings or a topic.",
+                       "files":  [
+                                     "skills/reel-editing-pipeline/assets/style-template.md",
+                                     "skills/reel-editing-pipeline/references/tools.md",
+                                     "skills/reel-editing-pipeline/SKILL.md"
+                                 ]
+                   },
+                   {
                        "name":  "supersen-review",
                        "path":  "skills/supersen-review",
                        "category":  "Engineering \u0026 Review",

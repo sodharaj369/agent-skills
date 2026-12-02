@@ -11,6 +11,7 @@ An installable multi-skill Git repository compatible with **`npx skills`**, **Cl
 | :--- | :--- | :--- | :--- |
 | [`nexgen-design`](./skills/nexgen-design/SKILL.md) | UI & Design | Optional experimental "NexGen Design" preset (architectural editorial dark/ivory theme, sticky overlap curtain transitions, pinned h... | `npx skills add sodharaj369/agent-skills --skill nexgen-design` |
 | [`qa-test-suite`](./skills/qa-test-suite/SKILL.md) | QA & Testing | Plan, design, prioritize, trace, and export QA tests from requirements, user stories, bug reports, or existing test suites. Test cas... | `npx skills add sodharaj369/agent-skills --skill qa-test-suite` |
+| [`reel-editing-pipeline`](./skills/reel-editing-pipeline/SKILL.md) | Media & Video | Set up and use a vendor-neutral short-form video editing workflow for raw footage, visual style references, captions, voiceover, mot... | `npx skills add sodharaj369/agent-skills --skill reel-editing-pipeline` |
 | [`supersen-review`](./skills/supersen-review/SKILL.md) | Engineering & Review | Super Senior engineering and code review mode: ships the smallest complete diff with zero over-engineering, and delivers plain-Engli... | `npx skills add sodharaj369/agent-skills --skill supersen-review` |
 <!-- CATALOG:END -->
 
