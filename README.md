@@ -16,6 +16,7 @@ A multi-skill repository following the open **Agent Skills (`SKILL.md`)** specif
 | Skill | Category | Summary | Quick Install Flag |
 | :--- | :--- | :--- | :--- |
 | [`nexgen-design`](./nexgen-design/SKILL.md) | UI & Design | Optional experimental "NexGen Design" preset (architectural editorial dark/ivory theme, sticky overlap curtain transitions, pinned horizo... | `-Skill nexgen-design` |
+| [`qa-test-suite`](./qa-test-suite/SKILL.md) | QA & Testing | Plan, design, prioritize, trace, and export QA tests from requirements, user stories, bug reports, or existing test suites. Test case gen... | `-Skill qa-test-suite` |
 <!-- CATALOG:END -->
 
 > Machine-readable index for tools & scripts: [`skills-catalog.json`](./skills-catalog.json)
