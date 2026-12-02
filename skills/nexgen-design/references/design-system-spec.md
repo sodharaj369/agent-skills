@@ -64,5 +64,21 @@ Adapt `--nx-accent` / `--nx-accent-2` to the host brand while keeping the dark/i
   * Travel: `--h-travel = Math.max(0, lastCardRect.right - trackRect.left - (window.innerWidth - trackPaddingLeft))`. Recalculate on `load`, `resize`, and `document.fonts.ready`.
 * **Twin Split-Door Curtain:**
   * Drive `--p-doors = clamp01((vh * 0.58 - sectionRect.top) / (vh * 0.50))` so doors part as the user reaches the section.
-* **Chapter Telemetry HUD:**
+* **Chapter Telemetry HUD & Safe Labels:**
   * Scan tracked chapter elements in forward DOM order (`rect.top <= vh * 0.48`), highlight active tick, and include a `MOTION: ON / PAUSED` toggle button alongside `prefers-reduced-motion: reduce`.
+  * Truncate long section headings cleanly at word boundaries (`clean.slice(0, maxLen).replace(/\s+\S*$/, '')`) rather than mid-word character slices, and assign via `textContent`.
+
+---
+
+## 5. Micro-Interactions, Wipes & Metric Count-Up
+
+* **Masked `clip-path` Editorial Wipes:**
+  * Animate below-fold display titles and non-door image containers from `clip-path: inset(0 0 100% 0)` -> `inset(0 0 0 0)` (`cubic-bezier(0.77, 0, 0.175, 1)`).
+  * **Chromium `clip-path` Rule:** Because `inset(0 0 100% 0)` reduces the clipped intersection height to `0px`, never use `IntersectionObserver` with `threshold > 0`; observe at `threshold: 0` paired with a passive `scroll`/`resize` bounding-box sweep (`rect.top < vh * 0.94 && rect.bottom > 0`), and exempt hero `<h1>` and split-door stage content.
+* **Magnetic CTA Pull & Directional Hairlines:**
+  * On desktop fine pointers (`>= 1024px`), track cursor offset on primary CTA buttons via `--mag-x` / `--mag-y` (`clamp ±6px / ±5px`), springing back to `0px` on `mouseleave` (`cubic-bezier(0.22, 1, 0.36, 1)`).
+  * Render nav/footer link underlines via GPU `transform: scaleX(0 -> 1)` with `transform-origin: right center` (idle) flipping to `left center` on `:hover`.
+* **Scroll Metric Count-Up:**
+  * Keep real numeric text in HTML for crawlers, apply `font-variant-numeric: tabular-nums`, and ease KPI/step numbers once when entering viewport (`prefers-reduced-motion` safe).
+* **Print & CLS Hygiene:**
+  * Add `width`/`height` attributes to logo/media `<img>` tags, `<link rel="preconnect">` before stylesheets, a keyboard skip-link, and `@media print` rules hiding fixed chrome/HUDs/preloaders.

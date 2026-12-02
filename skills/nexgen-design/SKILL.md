@@ -31,14 +31,17 @@ For exact CSS tokens, motion math formulas, and component templates across any s
    - `html, body` **must** use `overflow-x: clip;` (never `overflow-x: hidden;`) across all breakpoints so `position: sticky` never breaks.
    - Drive pinned horizontal tracks to finish at `88%` of stage scroll, compute `--h-travel` from `lastCard.right - trackRect.left - (innerWidth - padL)` on `load`, `resize`, and `document.fonts.ready`, and provide `←`/`→` buttons plus horizontal `deltaX` wheel mapping.
    - Open Twin Split Doors across `58% → 8%` of the viewport (`--p-doors`) so doors part naturally as the user scrolls into the section.
-   - Update bottom-left Chapter HUDs in forward DOM order using `rect.top <= vh * 0.48` and match ticks by index; scroll sticky-hero tick clicks straight to `0`.
+   - Update bottom-left Chapter HUDs in forward DOM order using `rect.top <= vh * 0.48` and match ticks by index; scroll sticky-hero tick clicks straight to `0`. Trim long chapter bar / HUD labels on word boundaries (never slice mid-word) and render via `textContent`.
 5. **Preloader, Page Transitions & GPU Glowing Cursor:**
    - Keep any cold-load split-curtain preloader fast (`~280ms` sweep + `390ms` split open, `~950ms` fail-safe, faster `~180ms` intra-session, and `pageshow` `bfcache` restoration) so Lighthouse LCP stays fast.
    - On desktop fine pointers (`>= 1024px`), render a pure GPU-composited cursor aura + hairline reticle ring (`translate3d` without heavy `filter: blur` repaints), sleeping when idle and updating `--mx`/`--my` specular card highlights without clobbering existing border `::before`/`::after` pseudo-elements.
-   - Wrap button glyphs (`→` / `↓`) with stacked primary + clone spans inside `overflow: hidden` for double arrow-swap hovers.
-6. **SEO, Accessibility & Mobile Safeguards:**
+   - Wrap button glyphs (`→` / `↓`) with stacked primary + clone spans inside `overflow: hidden` for double arrow-swap hovers, and pair with subtle magnetic cursor pull (`--mag-x` / `--mag-y` clamped `±6px` on desktop fine pointers) plus directional GPU `scaleX` link underlines (`transform-origin: right -> left`).
+   - Animate below-fold section headlines and portrait frames with masked `clip-path: inset(0 0 100% 0 -> 0 0 0 0)` wipes (`cubic-bezier(0.77, 0, 0.175, 1)`) using `IntersectionObserver` `threshold: 0` plus a passive scroll bounding-box fallback sweep—always exempt top-hero `<h1>` (for LCP) and split-door elements.
+   - Animate KPI/step metric counters once in view with `font-variant-numeric: tabular-nums` while preserving static HTML numbers for SEO.
+6. **SEO, Accessibility, Print & Asset Safeguards:**
    - Never split a multi-line brand lockup across separate heading tags—keep stacked lines inside a single semantic heading (`<h1>` / `<h3>` with `display: block` spans).
-   - Flatten pinned stages below `1024px`, honor `prefers-reduced-motion: reduce` and a user `MOTION: ON / PAUSED` toggle, and never hide interactive `<form>` elements or long legal prose behind scroll-reveal opacity.
+   - Include a focus-visible skip-to-content link, `@media print` cleanup hiding HUDs/cursors/preloaders, explicit `width`/`height` on logos (`CLS = 0`), compressed logo assets, and `prefers-reduced-motion` / `MOTION: PAUSED` overrides.
+   - Flatten pinned stages below `1024px` and never hide interactive `<form>` elements or long legal prose behind scroll-reveal opacity.
 
 ## Workflow When Invoked
 
