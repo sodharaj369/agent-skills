@@ -8,7 +8,7 @@ description: Produce audio-first, zero-AI-image animated vertical explainer reel
 
 Build clean, publication-ready animated vertical explainer videos (`1080 × 1920`, `9:16`, `30 fps`) from a supplied master voiceover and verified facts—using **local tools only** with **zero AI image generation and zero paid external APIs**.
 
-Use [`reel-editing-pipeline`](../reel-editing-pipeline/SKILL.md) for raw-footage / talking-head / B-roll edits. Use **this skill** when producing code-driven vector motion explainers (finance, news, policy, tech, science, education, consumer rights).
+Use [`reel-editing-pipeline`](https://github.com/sodharaj369/agent-skills/blob/main/skills/reel-editing-pipeline/SKILL.md) for raw-footage / talking-head / B-roll edits. Use **this skill** when producing code-driven vector motion explainers (finance, news, policy, tech, science, education, consumer rights).
 
 Read [references/architecture.md](references/architecture.md) for safe zones, typography, layout pitfalls, audio loudness targets, factual/geography locking, and the QC schema.
 

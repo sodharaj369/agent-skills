@@ -1,6 +1,16 @@
 # Agent Skills Catalog (`sodharaj369/agent-skills`)
 
-An installable multi-skill Git repository compatible with **`npx skills`**, **Claude Code**, **VS Code Copilot**, **Cursor**, **OpenAI Codex**, and **Gemini / Antigravity**.
+[![CI](https://github.com/sodharaj369/agent-skills/actions/workflows/ci.yml/badge.svg)](https://github.com/sodharaj369/agent-skills/actions/workflows/ci.yml) · [Release notes](CHANGELOG.md) · [Version](VERSION)
+
+Install individual skills for QA, code review, design and video production. Each skill includes its own instructions and any supporting files. Keep the whole skill folder together.
+
+## Quick start
+
+```bash
+npx skills add sodharaj369/agent-skills --skill qa-test-suite
+```
+
+Try the [payment retry exercise](skills/qa-test-suite/examples/payment-retry.md) and compare the results with the [expected CSV](skills/qa-test-suite/examples/payment-retry.csv).
 
 ---
 
@@ -84,6 +94,26 @@ git sparse-checkout set skills/supersen-review
 ```
 
 ---
+
+## Installation and updates
+
+From a full checkout, use Bash with Python 3 on Linux or PowerShell on Windows. These commands copy one skill to the current project's `.agents/skills`, `.claude/skills` and `.github/skills` folders.
+
+```bash
+bash install.sh --skill qa-test-suite --tool project --dir .
+```
+
+```powershell
+.\install.ps1 -Skill qa-test-suite -Tool project -TargetDir .
+```
+
+To update a copy, save local edits first, pull the latest changes and rerun the same command. A successful reinstall replaces that skill directory. For a single skill checkout, copy the complete directory manually. Global installs from a local checkout link to the source and require it to stay in place.
+
+## Verify a change
+
+Run `python -B -m unittest discover -s tests -v` from the repository root. CI runs the native project installer on Ubuntu and Windows in temporary directories. This checks packaging and CSV structure. Review generated cases against their source requirements separately.
+
+For a release, update [VERSION](VERSION) using major.minor.patch, add a matching [changelog](CHANGELOG.md) entry and regenerate the catalog with the command below.
 
 ## Publishing New Skills to This Repo (Maintainer Guide)
 

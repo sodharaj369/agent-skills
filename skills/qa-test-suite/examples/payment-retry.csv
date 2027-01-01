@@ -1,0 +1,10 @@
+Test Case ID,Title,State,Owner,Priority,Type of Test Case,Automation Status,Description,Preconditions,Template Type,Template Name,Steps,Steps: Additional Data,Expected Result,Issues,Tags,Related Ticket,Execution Scope,Area,DB Validation,Tester,Notes,Attachments,Created At,Created By,Last Updated At,Last Updated By,Project Name,Test Case URL,AI Prompt
+"","Retry once after timeout","Active","","High","Functional","Not Automated","Check for duplicate debits after a lost response.","Test checkout with timeout simulation and transaction history.","Steps","","1. Pay an order and simulate a client timeout after the debit succeeds.
+2. Retry the original order once.
+3. Inspect transaction history by order ID.","","Exactly one debit exists for the original order.","","","","Manual","","No","","Requirement-based | PAY-01","","","","","","","",""
+"","Repeat a timed-out payment retry","Active","","High","Functional","Not Automated","Check for duplicate debits after a lost response.","Test checkout with timeout simulation and transaction history.","Steps","","1. Pay an order and simulate a client timeout after the debit succeeds.
+2. Retry the original order three times.
+3. Inspect transaction history by order ID.","","Exactly one debit exists for the original order.","","","","Manual","","No","","Requirement-based | PAY-01","","","","","","","",""
+"","Pay a different order for the same amount","Active","","High","Functional","Not Automated","Check that payment deduplication permits distinct orders.","Test checkout with timeout simulation and transaction history.","Steps","","1. Pay an order and simulate a client timeout after the debit succeeds.
+2. Pay a separate order for the same amount.
+3. Inspect transaction history by order ID.","","Each order has exactly one debit.","","","","Manual","","No","","Requirement-based | PAY-02","","","","","","","",""

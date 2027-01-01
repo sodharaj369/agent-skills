@@ -1,4 +1,5 @@
 {
+    "version":  "1.1.0",
     "repo":  "sodharaj369/agent-skills",
     "branch":  "main",
     "skills":  [
@@ -34,6 +35,18 @@
                        "category":  "QA \u0026 Testing",
                        "description":  "Plan, design, prioritize, trace, and export QA tests from requirements, user stories, bug reports, or existing test suites. Test case generation and suite exports default to the project\u0027s 30-column BrowserStack CSV template; the legacy eight-column format is used only when explicitly requested. Covers test plans, risk-based prioritization, traceability and regression coverage, optional Gherkin, and BrowserStack Test Management CSV generation, refinement, and conversion.",
                        "files":  [
+                                     "skills/qa-test-suite/examples/payment-retry.csv",
+                                     "skills/qa-test-suite/examples/payment-retry.md",
+                                     "skills/qa-test-suite/references/browserstack.md",
+                                     "skills/qa-test-suite/references/coverage.md",
+                                     "skills/qa-test-suite/references/formats.md",
+                                     "skills/qa-test-suite/references/principles.md",
+                                     "skills/qa-test-suite/references/requirements.md",
+                                     "skills/qa-test-suite/references/risk.md",
+                                     "skills/qa-test-suite/references/test-design.md",
+                                     "skills/qa-test-suite/references/test-plans.md",
+                                     "skills/qa-test-suite/references/validation.md",
+                                     "skills/qa-test-suite/references/workflows.md",
                                      "skills/qa-test-suite/scripts/validate_csv.py",
                                      "skills/qa-test-suite/SKILL.md"
                                  ]
@@ -55,6 +68,8 @@
                        "category":  "Engineering \u0026 Review",
                        "description":  "Super Senior engineering and code review mode: ships the smallest complete diff with zero over-engineering, and delivers plain-English severity-ranked code reviews tracing real callers, safety, scale, tests, speed, and leanness. Use on any coding, refactoring, or debugging task (\"supersen\", \"simplest fix\", \"yagni\", \"be lazy\") and any review request (\"review this\", \"code review\", \"review last commit\", \"review my PR\", \"/supersen-review\"). Modes: lite, full (default), ultra, review, off.",
                        "files":  [
+                                     "skills/supersen-review/references/implementation.md",
+                                     "skills/supersen-review/references/review.md",
                                      "skills/supersen-review/SKILL.md"
                                  ]
                    }
