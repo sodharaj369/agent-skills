@@ -69,14 +69,31 @@ class InstallTests(unittest.TestCase):
         self.addCleanup(tmp.cleanup)
         self.project = Path(tmp.name) / "sample project"
 
-    def install(self, root, tool="project"):
+    def install(self, root, tool="project", skill=QA.name):
         if os.name == "nt":
             cmd = ["pwsh", "-NoProfile", "-File", root / "install.ps1",
-                   "-Skill", QA.name, "-Tool", tool, "-TargetDir", self.project]
+                   "-Skill", skill, "-Tool", tool, "-TargetDir", self.project]
         else:
-            cmd = ["bash", root / "install.sh", "--skill", QA.name,
+            cmd = ["bash", root / "install.sh", "--skill", skill,
                    "--tool", tool, "--dir", self.project]
         return subprocess.run(cmd, capture_output=True, text=True, timeout=45)
+
+    def test_standalone_qa_skills(self):
+        for skill in CATALOG["skills"]:
+            if skill["category"] != "QA & Testing":
+                continue
+            name = skill["name"]
+            with self.subTest(skill=name):
+                self.project = self.project.parent / name
+                result = self.install(ROOT, skill=name)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                for target in [".agents", ".claude", ".github"]:
+                    base = self.project / target / "skills"
+                    self.assertEqual(list(base.iterdir()), [base / name])
+                    for item in skill["files"]:
+                        relative = Path(item).relative_to(skill["path"])
+                        installed = base / name / relative
+                        self.assertEqual(installed.read_bytes(), (ROOT / item).read_bytes())
 
     def test_install_and_replace(self):
         for _ in range(2):

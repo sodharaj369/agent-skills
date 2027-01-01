@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.0
+
+- Added standalone requirement review, bug investigation and release readiness skills.
+- Linked four QA stages through a synthetic payment retry example.
+- Extended native installer tests to check each QA skill in isolation.
+
 ## 1.1.0
 
 - Split QA guidance into task-specific references and separated implementation and review modes.

@@ -67,6 +67,9 @@ foreach ($Dir in $SkillDirs) {
     $Summaries = @{
         'editorial-explainer-reel' = 'Create vertical explainers with timed captions, local audio mixing and video checks.'
         'nexgen-design' = 'Apply an optional dark and ivory editorial theme with scroll transitions.'
+        'qa-bug-investigator' = 'Investigate defects using reproduction steps, API traces, logs and database evidence.'
+        'qa-release-readiness' = 'Assess release evidence, identify blockers and recommend GO, NO-GO or HOLD.'
+        'qa-requirement-review' = 'Find ambiguous requirements and turn confirmed rules into testable acceptance criteria.'
         'qa-test-suite' = 'Turn requirements into prioritized test cases, trace coverage and validate BrowserStack CSV exports.'
         'reel-editing-pipeline' = 'Edit raw footage into short videos with captions, voiceover and previews.'
         'supersen-review' = 'Review code changes, trace callers and rank findings by severity.'

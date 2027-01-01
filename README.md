@@ -14,6 +14,19 @@ Try the [payment retry exercise](skills/qa-test-suite/examples/payment-retry.md)
 
 ---
 
+## Walk through a checkout release
+
+Each QA skill works independently. To use them together, pass the previous report and the new evidence to the next skill. Keep requirement IDs and build identifiers intact.
+
+| Stage | Example prompt | Sample output |
+| --- | --- | --- |
+| Review | Which retry rules are testable and which need a product decision? | [PAY-01 to PAY-03](skills/qa-requirement-review/examples/payment-retry.md) |
+| Design | Generate cases for the confirmed retry and distinct-order rules. | [Three test cases](skills/qa-test-suite/examples/payment-retry.csv) |
+| Investigate | Trace two debits for one order and identify the next check. | [BUG-7 evidence](skills/qa-bug-investigator/examples/payment-retry.md) |
+| Decide | Assess rc3 against the release gates using the supplied run results. | [Release recommendation](skills/qa-release-readiness/examples/payment-retry.md) |
+
+The scenario is synthetic. Supply actual execution results for a real release decision. The generated test suite alone cannot establish a pass.
+
 ## Available Skills
 
 <!-- CATALOG:START -->
@@ -21,6 +34,9 @@ Try the [payment retry exercise](skills/qa-test-suite/examples/payment-retry.md)
 | :--- | :--- | :--- | :--- |
 | [`editorial-explainer-reel`](./skills/editorial-explainer-reel/SKILL.md) | Media & Video | Create vertical explainers with timed captions, local audio mixing and video checks. | `npx skills add sodharaj369/agent-skills --skill editorial-explainer-reel` |
 | [`nexgen-design`](./skills/nexgen-design/SKILL.md) | UI & Design | Apply an optional dark and ivory editorial theme with scroll transitions. | `npx skills add sodharaj369/agent-skills --skill nexgen-design` |
+| [`qa-bug-investigator`](./skills/qa-bug-investigator/SKILL.md) | QA & Testing | Investigate defects using reproduction steps, API traces, logs and database evidence. | `npx skills add sodharaj369/agent-skills --skill qa-bug-investigator` |
+| [`qa-release-readiness`](./skills/qa-release-readiness/SKILL.md) | QA & Testing | Assess release evidence, identify blockers and recommend GO, NO-GO or HOLD. | `npx skills add sodharaj369/agent-skills --skill qa-release-readiness` |
+| [`qa-requirement-review`](./skills/qa-requirement-review/SKILL.md) | QA & Testing | Find ambiguous requirements and turn confirmed rules into testable acceptance criteria. | `npx skills add sodharaj369/agent-skills --skill qa-requirement-review` |
 | [`qa-test-suite`](./skills/qa-test-suite/SKILL.md) | QA & Testing | Turn requirements into prioritized test cases, trace coverage and validate BrowserStack CSV exports. | `npx skills add sodharaj369/agent-skills --skill qa-test-suite` |
 | [`reel-editing-pipeline`](./skills/reel-editing-pipeline/SKILL.md) | Media & Video | Edit raw footage into short videos with captions, voiceover and previews. | `npx skills add sodharaj369/agent-skills --skill reel-editing-pipeline` |
 | [`supersen-review`](./skills/supersen-review/SKILL.md) | Engineering & Review | Review code changes, trace callers and rank findings by severity. | `npx skills add sodharaj369/agent-skills --skill supersen-review` |

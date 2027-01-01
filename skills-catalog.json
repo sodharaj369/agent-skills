@@ -1,5 +1,5 @@
 {
-    "version":  "1.1.0",
+    "version":  "1.2.0",
     "repo":  "sodharaj369/agent-skills",
     "branch":  "main",
     "skills":  [
@@ -27,6 +27,36 @@
                        "files":  [
                                      "skills/nexgen-design/references/design-system-spec.md",
                                      "skills/nexgen-design/SKILL.md"
+                                 ]
+                   },
+                   {
+                       "name":  "qa-bug-investigator",
+                       "path":  "skills/qa-bug-investigator",
+                       "category":  "QA \u0026 Testing",
+                       "description":  "Use for defect triage, intermittent failures, duplicate transactions, data discrepancies and root cause analysis. Correlate supplied UI, API, log and database evidence into a reproducible bug report and a focused verification plan.",
+                       "files":  [
+                                     "skills/qa-bug-investigator/examples/payment-retry.md",
+                                     "skills/qa-bug-investigator/SKILL.md"
+                                 ]
+                   },
+                   {
+                       "name":  "qa-release-readiness",
+                       "path":  "skills/qa-release-readiness",
+                       "category":  "QA \u0026 Testing",
+                       "description":  "Use when asked to assess a build for launch, prepare a go/no-go report or evaluate release risks using test results, defects, acceptance criteria and operational evidence.",
+                       "files":  [
+                                     "skills/qa-release-readiness/examples/payment-retry.md",
+                                     "skills/qa-release-readiness/SKILL.md"
+                                 ]
+                   },
+                   {
+                       "name":  "qa-requirement-review",
+                       "path":  "skills/qa-requirement-review",
+                       "category":  "QA \u0026 Testing",
+                       "description":  "Use before test design to review user stories, specifications, tickets and acceptance criteria for gaps, contradictions, testability and unresolved product decisions.",
+                       "files":  [
+                                     "skills/qa-requirement-review/examples/payment-retry.md",
+                                     "skills/qa-requirement-review/SKILL.md"
                                  ]
                    },
                    {
