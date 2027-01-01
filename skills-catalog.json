@@ -3,6 +3,22 @@
     "branch":  "main",
     "skills":  [
                    {
+                       "name":  "editorial-explainer-reel",
+                       "path":  "skills/editorial-explainer-reel",
+                       "category":  "Media \u0026 Video",
+                       "description":  "Produce audio-first, zero-AI-image animated vertical explainer reels (1080×1920, 30 fps) locally using chunked faster-whisper word timestamps, modular inline-SVG/HTML/GSAP animation, HyperFrames, procedural numpy/FFmpeg audio ducking, automated DOM/caption bounds audits, dedicated cover generation, and SHA256-verified QC reports. Works for any language, brand palette, or topic.",
+                       "files":  [
+                                     "skills/editorial-explainer-reel/assets/body.template",
+                                     "skills/editorial-explainer-reel/assets/primitives.js",
+                                     "skills/editorial-explainer-reel/assets/review.cjs",
+                                     "skills/editorial-explainer-reel/references/architecture.md",
+                                     "skills/editorial-explainer-reel/scripts/audio_mixer.py",
+                                     "skills/editorial-explainer-reel/scripts/transcribe_chunked.py",
+                                     "skills/editorial-explainer-reel/scripts/verify_mp4.py",
+                                     "skills/editorial-explainer-reel/SKILL.md"
+                                 ]
+                   },
+                   {
                        "name":  "nexgen-design",
                        "path":  "skills/nexgen-design",
                        "category":  "UI \u0026 Design",

@@ -9,6 +9,7 @@ An installable multi-skill Git repository compatible with **`npx skills`**, **Cl
 <!-- CATALOG:START -->
 | Skill | Category | Summary | Install Command |
 | :--- | :--- | :--- | :--- |
+| [`editorial-explainer-reel`](./skills/editorial-explainer-reel/SKILL.md) | Media & Video | Produce audio-first, zero-AI-image animated vertical explainer reels (1080×1920, 30 fps) locally using chunked faster-whisper word t... | `npx skills add sodharaj369/agent-skills --skill editorial-explainer-reel` |
 | [`nexgen-design`](./skills/nexgen-design/SKILL.md) | UI & Design | Optional experimental "NexGen Design" preset (architectural editorial dark/ivory theme, sticky overlap curtain transitions, pinned h... | `npx skills add sodharaj369/agent-skills --skill nexgen-design` |
 | [`qa-test-suite`](./skills/qa-test-suite/SKILL.md) | QA & Testing | Plan, design, prioritize, trace, and export QA tests from requirements, user stories, bug reports, or existing test suites. Test cas... | `npx skills add sodharaj369/agent-skills --skill qa-test-suite` |
 | [`reel-editing-pipeline`](./skills/reel-editing-pipeline/SKILL.md) | Media & Video | Set up and use a vendor-neutral short-form video editing workflow for raw footage, visual style references, captions, voiceover, mot... | `npx skills add sodharaj369/agent-skills --skill reel-editing-pipeline` |

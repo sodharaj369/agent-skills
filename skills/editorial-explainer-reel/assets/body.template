@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="__lang__">
+<head>
+<meta charset="UTF-8">
+<title>__title__</title>
+<style>
+@font-face {
+  font-family: LocalSans;
+  src: local("Noto Sans Bold"), local("Inter Bold"), local("Arial Bold");
+  font-weight: 700;
+}
+html, body, #film {
+  margin: 0;
+  width: 1080px;
+  height: 1920px;
+  overflow: hidden;
+  position: relative;
+  background: #F2E8D5 radial-gradient(#1426380a .9px, transparent 1px) 0 0 / 7px 7px;
+}
+svg { stroke-linecap: round; stroke-linejoin: round; }
+text, #cap { font-family: LocalSans, Arial, sans-serif; font-weight: 700; }
+#cap {
+  position: absolute;
+  left: 516px;
+  transform: translateX(-50%);
+  top: 1388px;
+  background: #142638;
+  color: #FFFBF0;
+  border-bottom: 8px solid #DCA839;
+  border-radius: 20px;
+  white-space: pre-line;
+  text-wrap: balance;
+  text-align: center;
+  font-size: 44px;
+  line-height: 1.30;
+  padding: 10px 24px 14px;
+  width: max-content;
+  max-width: 855px;
+  box-sizing: border-box;
+}
+#cap:empty { display: none; }
+#cap .hl   { color: #F6CE68; }
+#cap .hl-g { color: #7EE0AA; }
+#cap .hl-r { color: #FF9482; }
+#cap .hl-b { color: #9CC8F8; }
+</style>
+</head>
+<body>
+<div id="film" data-composition-id="__comp_id__" data-width="1080" data-height="1920" data-duration="__dur__" data-fps="30">
+  <audio id="voice" src="./assets/mix.wav" data-start="0" data-duration="__dur__" data-track-index="1"></audio>
+  <svg id="art" width="1080" height="1920" viewBox="0 0 1080 1920"></svg>
+  <div id="cap"></div>
+</div>
+<script src="./assets/gsap.min.js"></script>
+<script src="./assets/primitives.js"></script>
+<script src="./scenes.js"></script>
+<script>
+const SHOTS = __shots__;
+const CAPTIONS = __cues__;
+const CAP_HTML = __cap_html__;
+function draw(t) {
+  T = t;
+  const hitShot = SHOTS.findLast(a => a[0] <= t);
+  const k = hitShot ? hitShot[1] : SHOTS[0][1];
+  document.getElementById('art').innerHTML = renderScene(k);
+  const cap = document.getElementById('cap');
+  const hitCap = CAP_HTML.findLast(a => a[0] <= t);
+  const htmlStr = hitCap ? hitCap[2] : '';
+  if (htmlStr !== cap.dataset.raw) {
+    cap.dataset.raw = htmlStr;
+    cap.innerHTML = htmlStr;
+  }
+}
+draw(0);
+const state = { set position(v) { draw(v); }, get position() { return 0; } };
+const tl = gsap.timeline({ paused: true });
+tl.to(state, { position: __dur__, duration: __dur__, ease: 'none' }, 0);
+window.__timelines = { __comp_id__: tl };
+</script>
+</body>
+</html>
