@@ -64,10 +64,15 @@ foreach ($Dir in $SkillDirs) {
         files       = @($RelFiles)
     }
 
-    $ShortDesc = $Meta.description
-    if ($ShortDesc.Length -gt 135) {
-        $ShortDesc = $ShortDesc.Substring(0, 132).TrimEnd() + '...'
+    $Summaries = @{
+        'editorial-explainer-reel' = 'Create vertical explainers with timed captions, local audio mixing and video checks.'
+        'nexgen-design' = 'Apply an optional dark and ivory editorial theme with scroll transitions.'
+        'qa-test-suite' = 'Turn requirements into prioritized test cases, trace coverage and validate BrowserStack CSV exports.'
+        'reel-editing-pipeline' = 'Edit raw footage into short videos with captions, voiceover and previews.'
+        'supersen-review' = 'Review code changes, trace callers and rank findings by severity.'
     }
+    $ShortDesc = $Summaries[$Meta.name]
+    if (!$ShortDesc) { $ShortDesc = $Meta.description }
     $SafeDesc = $ShortDesc.Replace('|', '\|')
     $TableRows += "| [``$($Meta.name)``](./skills/$($Dir.Name)/SKILL.md) | $($Meta.category) | $SafeDesc | ``npx skills add $Repo --skill $($Meta.name)`` |"
 }

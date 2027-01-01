@@ -20,13 +20,13 @@ while [ $# -gt 0 ]; do
     --list|-l) ACTION="list"; shift ;;
     --all|-a) ACTION="all"; shift ;;
     --skill|-s) SKILLS_ARG="${2:-}"; shift 2 ;;
-    --tool|-t) TOOL="${2:-all}"; shift 2 ;;
+    --tool|-t) TOOL="${2:?Missing tool}"; shift 2 ;;
     --dir|-d) PROJECT_DIR="${2:-$PWD}"; shift 2 ;;
     --help|-h)
       echo "Usage: install.sh [--list] [--all] [--skill name1,name2] [--tool all|claude|copilot|cursor|agents|project] [--dir path]"
       exit 0
       ;;
-    *) shift ;;
+    *) echo "Unknown option: $1" >&2; exit 2 ;;
   esac
 done
 
@@ -102,7 +102,7 @@ else:
                 if s['name'] == t: out.append(t)
     print(' '.join(out))
 ")"
-  printf "Target tool [all | claude | copilot | cursor | project] (default: all): "
+  printf "Target tool [all | claude | copilot | cursor | agents | project] (default: all): "
   read -r TOOL_PICK </dev/tty || TOOL_PICK=""
   [ -n "$TOOL_PICK" ] && TOOL="$TOOL_PICK"
 fi
@@ -113,8 +113,53 @@ case "$TOOL" in
   copilot) TARGETS=("$HOME/.copilot/skills") ;;
   cursor)  TARGETS=("$HOME/.cursor/skills") ;;
   project) TARGETS=("$PROJECT_DIR/.agents/skills" "$PROJECT_DIR/.claude/skills" "$PROJECT_DIR/.github/skills") ;;
-  *)       TARGETS=("$HOME/.agents/skills" "$HOME/.claude/skills" "$HOME/.copilot/skills" "$HOME/.cursor/skills") ;;
+  all)     TARGETS=("$HOME/.agents/skills" "$HOME/.claude/skills" "$HOME/.copilot/skills" "$HOME/.cursor/skills") ;;
+  *) echo "Unknown tool: $TOOL" >&2; exit 2 ;;
 esac
+
+install_target() (
+  base="$1"
+  dest="$base/$skill"
+  mkdir -p "$base"
+  work="$(mktemp -d "$base/.install-$skill.XXXXXXXX")"
+  stage="$work/new"
+  cleanup() {
+    if [ -e "$work/old" ] || [ -L "$work/old" ]; then
+      if [ -e "$dest" ] || [ -L "$dest" ] || ! mv "$work/old" "$dest"; then
+        echo "Previous installation preserved at $work/old" >&2
+        return
+      fi
+    fi
+    rm -rf "$work"
+  }
+  trap cleanup EXIT
+  if [ -n "$SCRIPT_DIR" ] && [ -f "$SCRIPT_DIR/$SKILL_REL_PATH/SKILL.md" ]; then
+    if [ "$TOOL" = project ]; then
+      cp -R "$SCRIPT_DIR/$SKILL_REL_PATH" "$stage"
+    else
+      ln -s "$SCRIPT_DIR/$SKILL_REL_PATH" "$stage"
+    fi
+  else
+    mkdir "$stage"
+    while IFS= read -r rel; do
+      [[ "$rel" == "$SKILL_REL_PATH/"* && "/$rel/" != */../* ]] || exit 1
+      sub="${rel#"$SKILL_REL_PATH/"}"
+      mkdir -p "$stage/$(dirname "$sub")"
+      curl -fsSL "https://raw.githubusercontent.com/$REPO/$BRANCH/$rel" -o "$stage/$sub"
+    done <<< "$FILES_LIST"
+  fi
+  if [ ! -s "$stage/SKILL.md" ]; then
+    echo "Missing or empty SKILL.md for $skill" >&2
+    exit 1
+  fi
+  if [ -e "$dest" ] || [ -L "$dest" ]; then
+    mv "$dest" "$work/old"
+  fi
+  mv "$stage" "$dest"
+  echo "Installed $skill -> $dest"
+  trap - EXIT
+  rm -rf "$work"
+)
 
 for skill in $SELECTED_SKILLS; do
   SKILL_META="$(SKILL_NAME="$skill" CATALOG_JSON="$CATALOG_JSON" parse_with_python "
@@ -134,25 +179,6 @@ sys.exit(1)
   FILES_LIST="$(echo "$SKILL_META" | tail -n +2)"
 
   for target_base in "${TARGETS[@]}"; do
-    mkdir -p "$target_base"
-    dest="$target_base/$skill"
-    rm -rf "$dest"
-    if [ -n "$SCRIPT_DIR" ] && [ -f "$SCRIPT_DIR/$SKILL_REL_PATH/SKILL.md" ]; then
-      if [ "$TOOL" = "project" ]; then
-        cp -R "$SCRIPT_DIR/$SKILL_REL_PATH" "$dest"
-        echo "Copied $skill -> $dest"
-      else
-        ln -s "$SCRIPT_DIR/$SKILL_REL_PATH" "$dest"
-        echo "Linked $skill -> $dest"
-      fi
-    else
-      mkdir -p "$dest"
-      for rel in $FILES_LIST; do
-        sub="${rel#"$SKILL_REL_PATH/"}"
-        mkdir -p "$dest/$(dirname "$sub")"
-        curl -fsSL "https://raw.githubusercontent.com/$REPO/$BRANCH/$rel" -o "$dest/$sub"
-      done
-      echo "Downloaded $skill -> $dest"
-    fi
+    install_target "$target_base"
   done
 done

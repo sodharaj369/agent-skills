@@ -9,16 +9,30 @@ An installable multi-skill Git repository compatible with **`npx skills`**, **Cl
 <!-- CATALOG:START -->
 | Skill | Category | Summary | Install Command |
 | :--- | :--- | :--- | :--- |
-| [`editorial-explainer-reel`](./skills/editorial-explainer-reel/SKILL.md) | Media & Video | Produce audio-first, zero-AI-image animated vertical explainer reels (1080×1920, 30 fps) locally using chunked faster-whisper word t... | `npx skills add sodharaj369/agent-skills --skill editorial-explainer-reel` |
-| [`nexgen-design`](./skills/nexgen-design/SKILL.md) | UI & Design | Optional experimental "NexGen Design" preset (architectural editorial dark/ivory theme, sticky overlap curtain transitions, pinned h... | `npx skills add sodharaj369/agent-skills --skill nexgen-design` |
-| [`qa-test-suite`](./skills/qa-test-suite/SKILL.md) | QA & Testing | Plan, design, prioritize, trace, and export QA tests from requirements, user stories, bug reports, or existing test suites. Test cas... | `npx skills add sodharaj369/agent-skills --skill qa-test-suite` |
-| [`reel-editing-pipeline`](./skills/reel-editing-pipeline/SKILL.md) | Media & Video | Set up and use a vendor-neutral short-form video editing workflow for raw footage, visual style references, captions, voiceover, mot... | `npx skills add sodharaj369/agent-skills --skill reel-editing-pipeline` |
-| [`supersen-review`](./skills/supersen-review/SKILL.md) | Engineering & Review | Super Senior engineering and code review mode: ships the smallest complete diff with zero over-engineering, and delivers plain-Engli... | `npx skills add sodharaj369/agent-skills --skill supersen-review` |
+| [`editorial-explainer-reel`](./skills/editorial-explainer-reel/SKILL.md) | Media & Video | Create vertical explainers with timed captions, local audio mixing and video checks. | `npx skills add sodharaj369/agent-skills --skill editorial-explainer-reel` |
+| [`nexgen-design`](./skills/nexgen-design/SKILL.md) | UI & Design | Apply an optional dark and ivory editorial theme with scroll transitions. | `npx skills add sodharaj369/agent-skills --skill nexgen-design` |
+| [`qa-test-suite`](./skills/qa-test-suite/SKILL.md) | QA & Testing | Turn requirements into prioritized test cases, trace coverage and validate BrowserStack CSV exports. | `npx skills add sodharaj369/agent-skills --skill qa-test-suite` |
+| [`reel-editing-pipeline`](./skills/reel-editing-pipeline/SKILL.md) | Media & Video | Edit raw footage into short videos with captions, voiceover and previews. | `npx skills add sodharaj369/agent-skills --skill reel-editing-pipeline` |
+| [`supersen-review`](./skills/supersen-review/SKILL.md) | Engineering & Review | Review code changes, trace callers and rank findings by severity. | `npx skills add sodharaj369/agent-skills --skill supersen-review` |
 <!-- CATALOG:END -->
 
 > Machine-readable index: [`skills-catalog.json`](./skills-catalog.json)
 
 ---
+
+## Try the QA skill
+
+After installing `qa-test-suite`, ask your agent:
+
+> A payment succeeds, but the customer sees a timeout. Retrying the same order must produce only one debit. Generate regression cases using our project template.
+
+Example case for this requirement:
+
+| Priority | Action | Expected result |
+| --- | --- | --- |
+| High | Simulate a timeout after a successful debit, retry the same order, then check its transactions. | Exactly one debit exists for the order. |
+
+To check a bundled 30-column export from the repository root, run `python3 skills/qa-test-suite/scripts/validate_csv.py cases.csv`. This checks headers, field counts, titles and priorities. Review coverage and expected outcomes separately.
 
 ## Install Skills Directly From Git
 

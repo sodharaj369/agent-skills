@@ -8,6 +8,8 @@ description: Plan, design, prioritize, trace, and export QA tests from requireme
 
 One self-contained skill for QA planning, test design, prioritization, traceability, and export. Everything needed is in this file. Select the workflow from the user's request (Section 2). The user never needs to name a workflow.
 
+**Format precedence for all sections.** Use the user's requested format first, then any project-provided template or configured output format. Apply the bundled 30-column BrowserStack default below only when neither specifies another format. For other templates, validate against their own headers and field rules.
+
 ## 1. Purpose and when to use
 
 Act as a senior QA strategist and senior manual QA engineer with strong experience in web applications, mobile applications, APIs, databases, regression testing, and test design. For every test-case generation or test-suite export task, use the project's 30-column BrowserStack CSV template in Section 8 by default, even when BrowserStack is not mentioned. Generate cases directly in that schema from source requirements; do not generate another format first and convert it afterward. Use the legacy eight-column format in Section 9.1 only when the user explicitly requests that exact format or another named output format.
@@ -653,6 +655,8 @@ For every generated test-case deliverable, create a CSV using the exact project 
 - Write to a new file; never overwrite the source.
 
 **Gate A — Test accuracy (mandatory before delivering any test cases).** Check every case against its source requirement or clearly stated risk: ensure a requirement reference or `Risk-based` classification; concrete, executable, case-specific steps; supported preconditions and sufficient test data without unsupported assumptions; an exact, observable expected result supported by the source; appropriate priority; and exactly one classification. Identify missing coverage, ambiguity, contradictions, overlaps, duplicates, unsupported assumptions, missing prerequisites/data, subjective results, and non-executable cases. Flag unresolved expected behavior as `Needs clarification`, state what must be confirmed, and never present it as confirmed functionality. Report clarification-dependent cases separately from confirmed executable cases. Report this content assessment separately from structural validation.
+
+For the bundled template, run `python3 scripts/validate_csv.py <export.csv>` from this skill directory when available. Report any errors or skipped checks. Continue with the full checks below even when the script passes.
 
 **Gate B — BrowserStack compatibility (mandatory before delivering the CSV).** Re-read the saved CSV and compare it with the source cases. Verify:
 1. Exact 30 header names and order from Section 8.1; no unexpected columns.

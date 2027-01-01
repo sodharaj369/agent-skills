@@ -147,6 +147,9 @@ if ($All) {
     }
 }
 
+if ($Tool -notin @('all', 'claude', 'copilot', 'cursor', 'agents', 'project')) {
+    throw "Unknown tool: $Tool"
+}
 $TargetBases = Get-InstallTargetBases -SelectedTool $Tool -ProjectRoot $TargetDir
 
 foreach ($Selected in $ChosenSkills) {
@@ -160,36 +163,70 @@ foreach ($Selected in $ChosenSkills) {
             New-Item -ItemType Directory -Path $Base -Force | Out-Null
         }
         $Dest = Join-Path $Base $SkillName
-        if (Test-Path $Dest) {
-            Remove-Item $Dest -Force -Recurse
-        }
-
-        if ($UseLocal -and $Tool -ne 'project') {
-            New-Item -ItemType Junction -Path $Dest -Target $LocalSkillDir | Out-Null
-            Write-Output "Linked $SkillName -> $Dest"
-        } elseif ($UseLocal) {
-            Copy-Item -Path $LocalSkillDir -Destination $Dest -Recurse -Force
-            Write-Output "Copied $SkillName -> $Dest"
-        } else {
-            $Files = @($Selected.files)
-            if ($Files.Count -eq 0) {
-                Write-Warning "No file list in catalog for '$SkillName'. Skipping remote download."
-                continue
-            }
-            New-Item -ItemType Directory -Path $Dest -Force | Out-Null
-            foreach ($RelFile in $Files) {
-                $NormalizedRel = $RelFile.TrimStart('/')
-                $Prefix = "$SkillRelRoot/"
-                $SubPath = if ($NormalizedRel.StartsWith($Prefix)) { $NormalizedRel.Substring($Prefix.Length) } else { $NormalizedRel }
-                $DestFile = Join-Path $Dest ($SubPath.Replace('/', '\'))
-                $DestParent = Split-Path -Parent $DestFile
-                if (-not (Test-Path $DestParent)) {
-                    New-Item -ItemType Directory -Path $DestParent -Force | Out-Null
+        $Work = Join-Path $Base ('.install-' + [guid]::NewGuid())
+        $Stage = Join-Path $Work 'new'
+        $Backup = Join-Path $Work 'old'
+        New-Item -ItemType Directory -Path $Work | Out-Null
+        $Committed = $false
+        try {
+            if ($UseLocal -and $Tool -ne 'project') {
+                New-Item -ItemType Junction -Path $Stage -Target $LocalSkillDir | Out-Null
+            } elseif ($UseLocal) {
+                Copy-Item -Path $LocalSkillDir -Destination $Stage -Recurse -Force
+            } else {
+                $Files = @($Selected.files)
+                if ($Files.Count -eq 0) {
+                    throw "Missing file list for $SkillName"
                 }
-                $RawUrl = "https://raw.githubusercontent.com/$Repo/$Branch/$NormalizedRel"
-                Invoke-WebRequest -Uri $RawUrl -OutFile $DestFile -UseBasicParsing
+                New-Item -ItemType Directory -Path $Stage -Force | Out-Null
+                foreach ($RelFile in $Files) {
+                    $NormalizedRel = $RelFile.TrimStart('/')
+                    $Prefix = "$SkillRelRoot/"
+                    $SubPath = if ($NormalizedRel.StartsWith($Prefix)) { $NormalizedRel.Substring($Prefix.Length) } else { $NormalizedRel }
+                    if ($SubPath -match '(^|[\\/])\.\.([\\/]|$)' -or [IO.Path]::IsPathRooted($SubPath)) {
+                        throw "Invalid skill path: $SubPath"
+                    }
+                    $DestFile = Join-Path $Stage ($SubPath.Replace('/', '\'))
+                    $DestParent = Split-Path -Parent $DestFile
+                    if (-not (Test-Path $DestParent)) {
+                        New-Item -ItemType Directory -Path $DestParent -Force | Out-Null
+                    }
+                    $RawUrl = "https://raw.githubusercontent.com/$Repo/$Branch/$NormalizedRel"
+                    Invoke-WebRequest -Uri $RawUrl -OutFile $DestFile -UseBasicParsing
+                }
             }
-            Write-Output "Downloaded $SkillName -> $Dest"
+            $Manifest = Get-Item -LiteralPath (Join-Path $Stage 'SKILL.md')
+            if ($Manifest.PSIsContainer -or !$Manifest.Length) {
+                throw "Missing or empty SKILL.md for $SkillName"
+            }
+            if (Test-Path -LiteralPath $Dest) {
+                [IO.Directory]::Move($Dest, $Backup)
+            }
+            try {
+                [IO.Directory]::Move($Stage, $Dest)
+            } catch {
+                if (Test-Path -LiteralPath $Backup) {
+                    [IO.Directory]::Move($Backup, $Dest)
+                }
+                throw
+            }
+            $Committed = $true
+            Write-Output "Installed $SkillName -> $Dest"
+        } finally {
+            if (!$Committed -and (Test-Path -LiteralPath $Backup)) {
+                Write-Warning "Previous installation preserved at $Backup"
+            } else {
+                # Remove junctions themselves before recursively cleaning the workspace.
+                foreach ($Path in @($Stage, $Backup)) {
+                    if (Test-Path -LiteralPath $Path) {
+                        $Item = Get-Item -LiteralPath $Path -Force
+                        if ($Item.Attributes -band [IO.FileAttributes]::ReparsePoint) {
+                            [IO.Directory]::Delete($Path)
+                        }
+                    }
+                }
+                Remove-Item -LiteralPath $Work -Force -Recurse
+            }
         }
     }
 }
